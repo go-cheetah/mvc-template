@@ -1,15 +1,15 @@
 package health
 
 import (
-	"{{ .Title }}/pkg/database"
 	"{{ .Title }}/internal/config"
 	"{{ .Title }}/internal/pkg/response"
 	healthRepository "{{ .Title }}/internal/repository/health"
+	"{{ .Title }}/pkg/database"
 )
 
-type Health struct{
-	Config 	   *config.Config
-	DB     	   database.DB
+type Health struct {
+	Config     *config.Config
+	DB         database.DB
 	Repository healthRepository.Repository
 }
 

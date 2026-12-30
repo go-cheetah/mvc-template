@@ -1,24 +1,36 @@
 # stage 1: build src code to binary
-# 获取对应版本号 https://hub.docker.com/_/golang
-FROM golang:1.18-alpine3.11 as builder
-ENV GOPROXY="https://goproxy.io"
-ENV GOPATH=$HOME/go
-ENV GOBIN=$HOME/go/bin
-ENV PATH=$PATH:$GOPATH/bin
-COPY .. /app/
-# 下载指定的包，go.mod已经记录，可以直接使用
-RUN cd /app && go build -o app cmd/app/main.go
+FROM golang:1.21-alpine AS builder
+
+WORKDIR /app
+
+RUN apk add --no-cache git
+
+# 复制依赖描述文件（go.sum 由 go mod tidy 生成）
+COPY go.mod go.sum* ./
+RUN go mod download || true
+
+# 复制源代码
+COPY . .
+
+# 构建
+RUN CGO_ENABLED=1 GOOS=linux go build -ldflags="-s -w" -o /app/server cmd/app/main.go
 
 # stage 2: use alpine as base image
-FROM alpine:3.10
+FROM alpine:3.18
 
-RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories  && \
-    apk update && \
-    apk --no-cache add tzdata ca-certificates && \
-    cp -f /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && \
-    apk del tzdata && \
-    rm -rf /var/cache/apk/*
-# 使用--from的参数做到拷贝使用
-COPY --from=builder /app/app /app
-COPY --from=builder /app/config/config.yaml /etc/{{ .Title }}_config.yaml
-CMD ["sh","-c","/app -c /etc/{{ .Title }}_config.yaml"]
+WORKDIR /app
+
+RUN apk add --no-cache ca-certificates tzdata
+
+# 从构建阶段复制二进制文件与配置
+COPY --from=builder /app/server .
+COPY --from=builder /app/config/config.yaml ./config/
+
+# 设置时区
+ENV TZ=Asia/Shanghai
+
+# 暴露端口
+EXPOSE 9000
+
+# 运行
+CMD ["./server"]

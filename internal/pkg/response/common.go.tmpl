@@ -4,7 +4,6 @@ import "sync"
 
 var (
 	codeMsgMap map[int]string
-	once       sync.Once
 	mu         sync.RWMutex // 用于并发安全（可选，但推荐）
 )
 

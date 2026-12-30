@@ -1,0 +1,29 @@
+# {{ .Title }}
+
+MVC 分层 Go 服务（Gin + GORM + Cobra + Viper + Zap）。模块路径：`{{ .Title }}`。
+
+## 常用命令
+
+- `make fmt` 格式化 / `make lint` 静态检查 / `make test` 单元测试
+- `make verify` 验收（fmt 检查 + vet + lint + test），提交前必须通过
+- `make generate` 生成 Swagger 文档（新增或修改接口后运行）
+- `make run` 本地运行（SQLite，默认端口 9000）
+
+## 架构边界
+
+调用方向：`internal/handler -> internal/handler/<模块>/service -> internal/repository`。
+
+- handler 只做参数校验、DTO 转换和响应封装，业务逻辑在 service
+- 仓储接口定义在 `internal/repository/<模块>/repository.go`
+- 数据结构在 `internal/model`，数据库访问不越过 repository 层
+- 依赖装配只发生在 `internal/server`
+
+## 禁区
+
+- 不要手改 `docs/` 下 swag 生成的文件，改注解后跑 `make generate`
+- 不要绕过 `internal/pkg/response` 的统一响应格式
+
+## 文档
+
+- `README.md`：快速开始、配置说明、常见问题
+- `docs/adr/`：架构决策记录

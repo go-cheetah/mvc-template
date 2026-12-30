@@ -3,7 +3,7 @@ package options
 import (
 	"fmt"
 	"path/filepath"
-	
+
 	"github.com/gin-gonic/gin"
 
 	"{{ .Title }}/internal/config"
@@ -29,7 +29,7 @@ func (o *AppOptions) NewServer() (*server.Server, error) {
 
 	gin.SetMode(s.Config.Server.Mode)
 	s.Gin = gin.New()
-	
+
 	s.Log = log.NewClient(o.Config.Log.InfoFilePath, o.Config.Log.ErrorFilePath, o.Config.Log.Level,
 		o.Config.Log.MaxSize, o.Config.Log.MaxBackups, o.Config.Log.MaxAge,
 	)
@@ -51,7 +51,7 @@ func (o *AppOptions) NewServer() (*server.Server, error) {
 		return nil, err
 	}
 	s.DB = db
-	
+
 	return s, nil
 }
 

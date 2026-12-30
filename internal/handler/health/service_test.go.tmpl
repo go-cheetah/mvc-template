@@ -1,0 +1,24 @@
+package health
+
+import (
+	"testing"
+
+	"{{ .Title }}/internal/pkg/response"
+)
+
+func TestHealthStatus(t *testing.T) {
+	response.Init()
+
+	h := &Health{}
+	res := h.Status()
+
+	if res.Code != response.CodeSuccess {
+		t.Fatalf("code want %d, got %d", response.CodeSuccess, res.Code)
+	}
+	if res.Message != "success" {
+		t.Fatalf("message want success, got %s", res.Message)
+	}
+	if res.Data != "health" {
+		t.Fatalf("data want health, got %v", res.Data)
+	}
+}

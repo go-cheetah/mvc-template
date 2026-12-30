@@ -3,10 +3,9 @@ package res
 import "{{ .Title }}/internal/pkg/response"
 
 const (
-	ErrUnhealth    = 10001
+	ErrUnhealth = 10001
 )
 
 func RegisterCode() {
 	response.Register(ErrUnhealth, "unhealth")
 }
-
